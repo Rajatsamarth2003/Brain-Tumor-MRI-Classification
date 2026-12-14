@@ -72,13 +72,15 @@ may differ.
 -   Optionally take a picture with the device camera instead of uploading.
 -   Preview the selected or captured image.
 -   View the top predicted dataset class.
--   View model output scores for all four classes.
+-   Read a report with a ranked breakdown of model output scores.
+-   Download the classification report as a text file.
 -   Switch between light and dark themes.
 -   Clear the current image and try another.
 -   Read a visible medical-use disclaimer.
 
-The displayed confidence is a model output score, not a calibrated
-probability that a medical diagnosis is correct.
+Displayed scores are model outputs, not calibrated probabilities that a
+medical diagnosis is correct. The report describes the model's output and
+does not provide a medical interpretation.
 
 ##  Technology Stack
 

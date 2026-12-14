@@ -37,6 +37,9 @@ if dark_mode:
         "border": "#334155",
         "accent": "#2dd4bf",
         "button_text": "#0f172a",
+        "button_secondary": "#1e293b",
+        "button_secondary_text": "#e2e8f0",
+        "button_secondary_hover": "#29384f",
         "header": "#172554",
         "upload": "#172033",
         "notice_bg": "#3b2f16",
@@ -51,6 +54,9 @@ else:
         "border": "#e1e8f0",
         "accent": "#0f766e",
         "button_text": "#ffffff",
+        "button_secondary": "#ffffff",
+        "button_secondary_text": "#334155",
+        "button_secondary_hover": "#f1f5f9",
         "header": "#eaf4ff",
         "upload": "#f8fbff",
         "notice_bg": "#fff8e8",
@@ -145,17 +151,6 @@ st.markdown(
         font-weight: 750;
     }}
 
-    .disclaimer {{
-        background: {theme["notice_bg"]};
-        border: 1px solid {theme["border"]};
-        border-left: 5px solid #e5a323;
-        border-radius: 10px;
-        padding: 15px 18px;
-        color: {theme["notice_text"]};
-        font-size: 14px;
-        margin: 18px 0;
-    }}
-
     .footer-text {{
         text-align: center;
         color: {theme["muted"]};
@@ -182,22 +177,72 @@ st.markdown(
         border-radius: 10px;
         font-weight: 600;
         min-height: 42px;
-        color: {theme["button_text"]} !important;
-        background-color: {theme["accent"]} !important;
-        border: 1px solid {theme["accent"]} !important;
+        color: {theme["button_secondary_text"]} !important;
+        background-color: {theme["button_secondary"]} !important;
+        border: 1px solid {theme["border"]} !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        transition: background-color 120ms ease, border-color 120ms ease,
+            transform 120ms ease;
     }}
 
-    .stButton > button:hover,
-    div[data-testid="stFileUploader"] button:hover {{
+    .stButton > button[kind="primary"] {{
+        color: {theme["button_text"]} !important;
+        background-color: {theme["accent"]} !important;
+        border-color: {theme["accent"]} !important;
+    }}
+
+    .stButton > button:not(:disabled):hover,
+    div[data-testid="stDownloadButton"] button:hover,
+    div[data-testid="stFileUploader"] button:hover,
+    div[data-testid="stCameraInput"] button:hover {{
+        background-color: {theme["button_secondary_hover"]} !important;
+        border-color: {theme["accent"]} !important;
+    }}
+
+    .stButton > button[kind="primary"]:not(:disabled):hover,
+    div[data-testid="stCameraInput"] button[kind="primary"]:hover {{
+        background-color: {theme["accent"]} !important;
         filter: brightness(0.92);
     }}
 
-    div[data-testid="stFileUploader"] button {{
+    .stButton > button:focus-visible,
+    div[data-testid="stDownloadButton"] button:focus-visible,
+    div[data-testid="stFileUploader"] button:focus-visible,
+    div[data-testid="stCameraInput"] button:focus-visible {{
+        outline: 3px solid {theme["accent"]};
+        outline-offset: 2px;
+    }}
+
+    div[data-testid="stDownloadButton"] button {{
+        color: {theme["button_secondary_text"]} !important;
+        background-color: {theme["button_secondary"]} !important;
+        border: 1px solid {theme["border"]} !important;
+        border-radius: 10px;
+        font-weight: 600;
+        min-height: 42px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }}
+
+    div[data-testid="stFileUploader"] button,
+    div[data-testid="stCameraInput"] button {{
+        color: {theme["button_secondary_text"]} !important;
+        background-color: {theme["button_secondary"]} !important;
+        border: 1px solid {theme["border"]} !important;
+        border-radius: 8px;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }}
+
+    .stButton > button:disabled {{
+        opacity: 0.55;
+        cursor: not-allowed;
+        box-shadow: none;
+    }}
+
+    div[data-testid="stCameraInput"] button[kind="primary"] {{
         color: {theme["button_text"]} !important;
         background-color: {theme["accent"]} !important;
         border: 1px solid {theme["accent"]} !important;
-        border-radius: 8px;
-        font-weight: 600;
     }}
 
     div[data-testid="stProgress"] {{
@@ -251,25 +296,7 @@ st.markdown(
 
 
 # ==========================================
-# 6. Medical disclaimer
-# ==========================================
-
-st.markdown(
-    """
-    <div class="disclaimer">
-        <strong>Important medical notice</strong><br>
-        This application is an educational research project,
-        not a medical diagnostic tool. Its predictions may be
-        incorrect. Do not use them to make medical decisions.
-        Consult a qualified medical professional for diagnosis.
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
-
-# ==========================================
-# 7. Model configuration
+# 6. Model configuration
 # ==========================================
 
 CLASS_NAMES = [
@@ -289,7 +316,7 @@ MODEL_PATH = (
 
 
 # ==========================================
-# 8. Load model
+# 7. Load model
 # ==========================================
 
 @st.cache_resource
@@ -313,7 +340,7 @@ except Exception as error:
 
 
 # ==========================================
-# 9. Upload and preview
+# 8. Upload and preview
 # ==========================================
 
 def clear_inputs():
@@ -330,7 +357,7 @@ upload_col, preview_col = st.columns(
 
 with upload_col:
     st.markdown(
-        '<div class="section-label">STEP 01 · SELECT IMAGE</div>',
+        '<div class="section-label">SELECT IMAGE</div>',
         unsafe_allow_html=True
     )
 
@@ -377,7 +404,7 @@ with upload_col:
 
 with preview_col:
     st.markdown(
-        '<div class="section-label">STEP 02 · IMAGE PREVIEW</div>',
+        '<div class="section-label">IMAGE PREVIEW</div>',
         unsafe_allow_html=True
     )
 
@@ -421,7 +448,7 @@ with preview_col:
 
 
 # ==========================================
-# 10. Action buttons
+# 9. Action buttons
 # ==========================================
 
 st.divider()
@@ -447,7 +474,7 @@ with reset_col:
 
 
 # ==========================================
-# 11. Predict
+# 10. Predict
 # ==========================================
 
 if classify_clicked and image_file is not None:
@@ -488,7 +515,7 @@ if classify_clicked and image_file is not None:
 
 
 # ==========================================
-# 12. Display results
+# 11. Display results
 # ==========================================
 
 result = st.session_state.get("mri_prediction")
@@ -501,59 +528,114 @@ if result is not None:
 
     predicted_index = result["predicted_index"]
     predicted_class = CLASS_NAMES[predicted_index]
-    confidence = float(predictions[predicted_index] * 100)
+    ranked_predictions = sorted(
+        enumerate(predictions),
+        key=lambda item: float(item[1]),
+        reverse=True
+    )
+    top_score = float(predictions[predicted_index] * 100)
+    second_class = CLASS_NAMES[ranked_predictions[1][0]]
+    second_score = float(ranked_predictions[1][1] * 100)
+    score_gap = top_score - second_score
+    report_lines = [
+        "Brain MRI Classification Report",
+        "================================",
+        "",
+        f"Top predicted dataset category: {predicted_class.replace('_', ' ').title()}",
+        f"Top model output score: {top_score:.2f}%",
+        (
+            f"Second-highest category: {second_class.replace('_', ' ').title()} "
+            f"({second_score:.2f}%)"
+        ),
+        f"Difference between top two scores: {score_gap:.2f} percentage points",
+        "",
+        "Scores by category:",
+    ]
+    report_lines.extend(
+        f"{rank}. {CLASS_NAMES[index].replace('_', ' ').title()}: "
+        f"{float(score) * 100:.2f}%"
+        for rank, (index, score) in enumerate(ranked_predictions, start=1)
+    )
+    report_lines.extend([
+        "",
+        "How to interpret this result:",
+        (
+            "These are model output scores for dataset labels. They are not "
+            "calibrated probabilities or confirmed medical findings."
+        ),
+        (
+            "The score difference is only a comparison between the model's "
+            "top two outputs; it does not measure diagnostic certainty."
+        ),
+        (
+            "This educational research application is not a medical diagnostic "
+            "tool. Consult a qualified medical professional for health concerns."
+        ),
+    ])
+    report_text = "\n".join(report_lines)
 
     st.markdown(
-        '<div class="section-label">STEP 03 · MODEL OUTPUT</div>',
+        '<div class="section-label">MODEL OUTPUT</div>',
         unsafe_allow_html=True
     )
 
-    st.markdown("## Classification results")
+    st.markdown("## Classification report")
 
-    result_col, confidence_col = st.columns([1.5, 1])
+    result_col, score_col = st.columns([1.5, 1])
 
     with result_col:
         st.markdown(
             f"""
             <div class="section-card">
-                <div class="section-label">PREDICTED CLASS</div>
+                <div class="section-label">TOP PREDICTED DATASET CATEGORY</div>
                 <div class="prediction-title">
                     {predicted_class.replace("_", " ").title()}
                 </div>
                 <p style="color: {theme["muted"]};">
-                    This is the model's top predicted category,
-                    not a confirmed medical diagnosis.
+                    The model assigned the highest output score to this
+                    dataset label. This is not a confirmed medical finding.
                 </p>
             </div>
             """,
             unsafe_allow_html=True
         )
 
-    with confidence_col:
+    with score_col:
         st.markdown(
             f"""
             <div class="metric-card">
-                <div class="metric-label">MODEL CONFIDENCE SCORE</div>
-                <div class="metric-value">{confidence:.2f}%</div>
+                <div class="metric-label">TOP MODEL OUTPUT SCORE</div>
+                <div class="metric-value">{top_score:.2f}%</div>
             </div>
             """,
             unsafe_allow_html=True
         )
 
-    st.markdown("### Class-wise prediction scores")
-
-    st.caption(
-        "Scores represent model outputs, not calibrated "
-        "probabilities of a medical diagnosis."
+    st.markdown("### Score interpretation")
+    st.write(
+        f"The next-highest output is **{second_class.replace('_', ' ').title()}** "
+        f"at **{second_score:.2f}%**. The top two model scores differ by "
+        f"**{score_gap:.2f} percentage points**. This comparison describes the "
+        "model's outputs only; it does not explain image features or establish "
+        "diagnostic certainty."
     )
 
-    for index, class_name in enumerate(CLASS_NAMES):
-        score = float(predictions[index])
+    st.markdown("### Ranked model output scores")
+
+    st.caption(
+        "Scores are model outputs, not calibrated probabilities of a "
+        "medical diagnosis. The rank shows the model's relative ordering "
+        "for this image."
+    )
+
+    for rank, (index, score_value) in enumerate(ranked_predictions, start=1):
+        class_name = CLASS_NAMES[index]
+        score = float(score_value)
 
         score_col, bar_col = st.columns([1, 3])
 
         with score_col:
-            st.write(class_name.replace("_", " ").title())
+            st.write(f"{rank}. {class_name.replace('_', ' ').title()}")
 
         with bar_col:
             st.progress(
@@ -561,9 +643,28 @@ if result is not None:
                 text=f"{score * 100:.2f}%"
             )
 
+    with st.expander("Important notes about this report"):
+        st.markdown(
+            "- The categories are dataset labels, not confirmed medical findings.\n"
+            "- A high score does not guarantee the prediction is correct, and "
+            "a low score does not rule out a condition.\n"
+            "- The model's test accuracy is an aggregate result on this "
+            "project's test set; it is not the accuracy for this individual image.\n"
+            "- This educational application is not a diagnostic tool. Consult "
+            "a qualified medical professional for diagnosis or treatment."
+        )
+
+    st.download_button(
+        "Download classification report",
+        data=report_text,
+        file_name="brain_mri_classification_report.txt",
+        mime="text/plain",
+        use_container_width=False
+    )
+
 
 # ==========================================
-# 13. Footer
+# 12. Footer
 # ==========================================
 
 st.divider()
